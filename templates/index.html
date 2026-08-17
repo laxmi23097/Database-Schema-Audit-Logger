@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Schema Change Audit Logger</title>
+    <!-- Modern font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- App Layout Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">🛡️</span>
+                <span class="brand-name">Audit Logger</span>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#dashboard" class="menu-item active" id="nav-dashboard">
+                    <span class="menu-icon">🏠</span>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                <a href="#schema-changes" class="menu-item" id="nav-schema-changes">
+                    <span class="menu-icon">🗄️</span>
+                    <span class="menu-text">Schema Changes</span>
+                </a>
+                <a href="#migration-scripts" class="menu-item" id="nav-migration-scripts">
+                    <span class="menu-icon">📜</span>
+                    <span class="menu-text">Migration Scripts</span>
+                </a>
+                <a href="#execution-history" class="menu-item" id="nav-execution-history">
+                    <span class="menu-icon">▶️</span>
+                    <span class="menu-text">Execution History</span>
+                </a>
+                <a href="#audit-logs" class="menu-item" id="nav-audit-logs">
+                    <span class="menu-icon">📝</span>
+                    <span class="menu-text">Audit Logs</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">A</div>
+                    <div class="user-details">
+                        <p class="user-name">Admin User</p>
+                        <p class="user-role">DB Administrator</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="main-title">Database Schema Change Audit Logger</h1>
+                    <p class="main-subtitle">Monitor schema changes, migrations and database activity</p>
+                </div>
+                <div class="header-right">
+                    <div class="sandbox-badge">
+                        <span class="badge-dot"></span>
+                        <span class="badge-text">SQLite Sandbox Active</span>
+                    </div>
+                    <button class="btn btn-secondary reset-btn" id="btn-reset-sandbox" title="Reset Sandbox Database (Drops all sandbox tables)">
+                        🔄 Reset Sandbox
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view-panel active">
+                <div class="stats-grid">
+                    <div class="stat-card card-blue">
+                        <div class="stat-icon">🗄️</div>
+                        <div class="stat-data">
+                            <h3 id="stat-schema-changes">0</h3>
+                            <p>Total Schema Changes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card card-purple">
+                        <div class="stat-icon">📜</div>
+                        <div class="stat-data">
+                            <h3 id="stat-migration-scripts">0</h3>
+                            <p>Migration Scripts</p>
+                        </div>
+                    </div>
+                    <div class="stat-card card-green">
+                        <div class="stat-icon">✔️</div>
+                        <div class="stat-data">
+                            <h3 id="stat-success-migrations">0</h3>
+                            <p>Successful Executions</p>
+                        </div>
+                    </div>
+                    <div class="stat-card card-red">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-data">
+                            <h3 id="stat-failed-migrations">0</h3>
+                            <p>Failed Executions</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Diagram Section -->
+                <div class="section-container">
+                    <h2 class="section-title">System Workflow Pipeline</h2>
+                    <p class="section-desc">Understand how the schema audit logging lifecycle operates</p>
+                    
+                    <div class="pipeline-flow">
+                        <div class="pipeline-step">
+                            <div class="step-num bg-blue">1</div>
+                            <div class="step-card">
+                                <h4>Schema Change</h4>
+                                <p>Record structural adjustments (CREATE, ALTER, DROP) made to tables.</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-arrow">➔</div>
+                        <div class="pipeline-step">
+                            <div class="step-num bg-purple">2</div>
+                            <div class="step-card">
+                                <h4>Migration Script</h4>
+                                <p>Define script files and sql scripts associated with schema versions.</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-arrow">➔</div>
+                        <div class="pipeline-step">
+                            <div class="step-num bg-green">3</div>
+                            <div class="step-card">
+                                <h4>Execution Run</h4>
+                                <p>Test script run on the SQLite sandbox database, tracking time & results.</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-arrow">➔</div>
+                        <div class="pipeline-step">
+                            <div class="step-num bg-red">4</div>
+                            <div class="step-card">
+                                <h4>Audit Log</h4>
+                                <p>A central log records operations, scripts ran, and sandbox errors.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Grid -->
+                <div class="grid-2-cols">
+                    <div class="section-container">
+                        <div class="section-header">
+                            <h2 class="section-title">Recent Schema Changes</h2>
+                            <a href="#schema-changes" class="link-btn" onclick="switchView('schema-changes')">View All</a>
+                        </div>
+                        <div class="table-container compact">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Table Name</th>
+                                        <th>Type</th>
+                                        <th>Changed By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-schema-table">
+                                    <!-- Rendered dynamically -->
+                                    <tr><td colspan="4" class="text-muted text-center">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="section-container">
+                        <div class="section-header">
+                            <h2 class="section-title">Recent Executions</h2>
+                            <a href="#execution-history" class="link-btn" onclick="switchView('execution-history')">View All</a>
+                        </div>
+                        <div class="table-container compact">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Migration ID</th>
+                                        <th>Status</th>
+                                        <th>Executed At</th>
+                                        <th>Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-executions-table">
+                                    <!-- Rendered dynamically -->
+                                    <tr><td colspan="4" class="text-muted text-center">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schema Changes View -->
+            <section id="view-schema-changes" class="view-panel">
+                <div class="section-container">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <input type="text" id="search-schema" placeholder="Search table name, ID, or description...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-schema-type">
+                                <option value="">All Types</option>
+                                <option value="CREATE">CREATE</option>
+                                <option value="ALTER">ALTER</option>
+                                <option value="DROP">DROP</option>
+                            </select>
+                            <button class="btn btn-primary" id="btn-add-schema">➕ Add Schema Change</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Change ID</th>
+                                    <th>Table Name</th>
+                                    <th>Change Type</th>
+                                    <th>Description</th>
+                                    <th>Changed By</th>
+                                    <th>Date & Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schema-table-body">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Migration Scripts View -->
+            <section id="view-migration-scripts" class="view-panel">
+                <div class="section-container">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <input type="text" id="search-migrations" placeholder="Search migration scripts...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <button class="btn btn-primary" id="btn-add-migration">➕ Add Migration Script</button>
+                    </div>
+
+                    <div class="scripts-grid" id="scripts-container">
+                        <!-- Rendered dynamically as cards -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Execution History View -->
+            <section id="view-execution-history" class="view-panel">
+                <div class="section-container">
+                    <div class="toolbar">
+                        <div class="filter-group">
+                            <label for="filter-exec-status">Status:</label>
+                            <select id="filter-exec-status">
+                                <option value="">All Executions</option>
+                                <option value="SUCCESS">SUCCESS</option>
+                                <option value="FAILED">FAILED</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Migration Name</th>
+                                    <th>Version</th>
+                                    <th>Executed By</th>
+                                    <th>Execution Date</th>
+                                    <th>Status</th>
+                                    <th>Duration</th>
+                                    <th>Error details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exec-table-body">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audit Logs View -->
+            <section id="view-audit-logs" class="view-panel">
+                <div class="section-container">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <input type="text" id="search-audit" placeholder="Search user, table, or descriptions...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-audit-action">
+                                <option value="">All Actions</option>
+                                <option value="CREATE TABLE">CREATE TABLE</option>
+                                <option value="ALTER TABLE">ALTER TABLE</option>
+                                <option value="DROP TABLE">DROP TABLE</option>
+                                <option value="MIGRATION EXECUTED">MIGRATION EXECUTED</option>
+                                <option value="RESET SANDBOX">RESET SANDBOX</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Object/Table</th>
+                                    <th>Description</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-table-body">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals Container -->
+    
+    <!-- 1. Add/Edit Schema Change Modal -->
+    <div class="modal-overlay" id="modal-schema">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="schema-modal-title">Add Schema Change Record</h3>
+                <button class="close-btn" onclick="closeModal('modal-schema')">✕</button>
+            </div>
+            <form id="form-schema" class="modal-form">
+                <input type="hidden" id="schema-id-input"> <!-- Database internal primary key for edit -->
+                <div class="form-group">
+                    <label for="schema-change-id">Change ID</label>
+                    <input type="text" id="schema-change-id" placeholder="e.g. CHG-004" required>
+                </div>
+                <div class="form-group">
+                    <label for="schema-table-name">Table Name</label>
+                    <input type="text" id="schema-table-name" placeholder="e.g. customers" required>
+                </div>
+                <div class="form-group">
+                    <label for="schema-change-type">Change Type</label>
+                    <select id="schema-change-type" required>
+                        <option value="CREATE">CREATE</option>
+                        <option value="ALTER">ALTER</option>
+                        <option value="DROP">DROP</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="schema-description">Description</label>
+                    <textarea id="schema-description" rows="3" placeholder="Briefly describe what this change accomplishes" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="schema-changed-by">Changed By</label>
+                    <input type="text" id="schema-changed-by" placeholder="e.g. db_admin" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-schema')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Add/Edit Migration Script Modal -->
+    <div class="modal-overlay" id="modal-migration">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="migration-modal-title">Add Migration Script</h3>
+                <button class="close-btn" onclick="closeModal('modal-migration')">✕</button>
+            </div>
+            <form id="form-migration" class="modal-form">
+                <input type="hidden" id="migration-pk-input"> <!-- Database internal primary key for edit -->
+                <div class="form-group">
+                    <label for="mig-id">Migration ID</label>
+                    <input type="text" id="mig-id" placeholder="e.g. MIG-004" required>
+                </div>
+                <div class="form-group">
+                    <label for="mig-name">Migration Name</label>
+                    <input type="text" id="mig-name" placeholder="e.g. Add indexes to users table" required>
+                </div>
+                <div class="form-group">
+                    <label for="mig-version">Version</label>
+                    <input type="text" id="mig-version" placeholder="e.g. 1.2.0" required>
+                </div>
+                <div class="form-group">
+                    <label for="mig-sql">SQL Script</label>
+                    <textarea id="mig-sql" rows="6" class="code-font" placeholder="-- Enter SQL statements here&#10;CREATE TABLE test (id INTEGER);" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="mig-created-by">Created By</label>
+                    <input type="text" id="mig-created-by" placeholder="e.g. dba_dev" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-migration')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Script</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. View SQL Script & Run Modal -->
+    <div class="modal-overlay" id="modal-view-script">
+        <div class="modal-card modal-large">
+            <div class="modal-header">
+                <h3 id="view-script-title">SQL Migration Details</h3>
+                <button class="close-btn" onclick="closeModal('modal-view-script')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="script-meta-row">
+                    <div><strong>Migration ID:</strong> <span id="view-script-id"></span></div>
+                    <div><strong>Version:</strong> <span id="view-script-ver"></span></div>
+                    <div><strong>Author:</strong> <span id="view-script-author"></span></div>
+                </div>
+                <div class="sql-box-container">
+                    <div class="sql-box-header">
+                        <span>SQL SCRIPT</span>
+                        <button class="btn btn-sm btn-secondary" id="btn-copy-sql">📋 Copy</button>
+                    </div>
+                    <pre><code id="view-script-code" class="code-font"></code></pre>
+                </div>
+                <div class="sandbox-notice">
+                    <p>💡 Running this script applies the SQL structures to the live <strong>SQLite Sandbox Database</strong>. You can verify syntax, constraints, and relational outcomes instantly.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-view-script')">Close</button>
+                <button class="btn btn-success" id="btn-run-migration-action">▶ Run Sandbox Migration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
